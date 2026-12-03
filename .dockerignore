@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+.git
+.env*
+**/.env*
+**/client.env
+**/gateway.config.json
+**/*.sqlite*
+*.tgz

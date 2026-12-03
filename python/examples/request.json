@@ -1,0 +1,9 @@
+{
+  "request_id": "fixture_001",
+  "origin": "https://merchant.example",
+  "network": "web",
+  "action_type": "web_session",
+  "payload": {
+    "session_reference": "session_01"
+  }
+}

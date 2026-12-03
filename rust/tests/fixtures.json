@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "name": "fixture_001",
+      "input": {
+        "request_id": "fixture_001",
+        "origin": "https://merchant.example",
+        "network": "web",
+        "action_type": "web_session",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      },
+      "expected": {
+        "request_id": "fixture_001",
+        "origin": "https://merchant.example",
+        "network": "web",
+        "action_type": "web_session",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      }
+    },
+    {
+      "name": "agent_01",
+      "input": {
+        "request_id": "agent_01",
+        "origin": "https://merchant.example",
+        "network": "agent",
+        "action_type": "agent_action",
+        "payload": {
+          "tool": "read"
+        }
+      },
+      "expected": {
+        "request_id": "agent_01",
+        "origin": "https://merchant.example",
+        "network": "agent",
+        "action_type": "agent_action",
+        "payload": {
+          "tool": "read"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad_id",
+      "input": {
+        "request_id": "bad/id",
+        "origin": "https://merchant.example",
+        "network": "web",
+        "action_type": "web_session",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      }
+    },
+    {
+      "name": "bad_origin",
+      "input": {
+        "request_id": "fixture_001",
+        "origin": "file:///tmp/test",
+        "network": "web",
+        "action_type": "web_session",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      }
+    },
+    {
+      "name": "wrong_network",
+      "input": {
+        "request_id": "fixture_001",
+        "origin": "https://merchant.example",
+        "network": "bitcoin",
+        "action_type": "web_session",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      }
+    },
+    {
+      "name": "bad_type",
+      "input": {
+        "request_id": "fixture_001",
+        "origin": "https://merchant.example",
+        "network": "web",
+        "action_type": "unknown",
+        "payload": {
+          "session_reference": "session_01"
+        }
+      }
+    }
+  ]
+}

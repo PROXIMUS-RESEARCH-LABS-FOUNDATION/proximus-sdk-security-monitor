@@ -1,0 +1,20 @@
+import { readFile } from 'node:fs/promises';
+import { createGateway } from './gateway.mjs';
+import { openStore } from './storage.mjs';
+import { httpCompute, sandboxFixture } from './compute.mjs';
+const config = JSON.parse(await readFile(process.env.PROXIMUS_GATEWAY_CONFIG ?? './gateway.config.json', 'utf8'));
+const fixture = process.env.PROXIMUS_TEST_ENGINE === 'true';
+if (fixture && config.environment !== 'sandbox') throw Error('Test engine requires sandbox environment.');
+if (fixture && process.env.PROXIMUS_COMPUTE_URL) throw Error('Choose either fixture or real compute.');
+const compute = fixture ? sandboxFixture : process.env.PROXIMUS_COMPUTE_URL ? httpCompute({ url: process.env.PROXIMUS_COMPUTE_URL, apiKey: process.env.PROXIMUS_COMPUTE_KEY }) : undefined;
+const store = await openStore({ driver: process.env.PROXIMUS_STORAGE ?? 'sqlite', filename: process.env.PROXIMUS_SQLITE_PATH ?? './proximus.sqlite', connectionString: process.env.PROXIMUS_POSTGRES_URL });
+const server = createGateway({ store, config, compute });
+const port = Number(process.env.PORT ?? 8787);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid port.');
+server.listen(port, process.env.PROXIMUS_BIND ?? '127.0.0.1', () => console.log(`Proximus reference gateway listening on port ${port}. Engine: ${fixture ? 'TEST FIXTURE' : compute ? 'configured' : 'unavailable'}.`));
+let closing = false;
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
+  if (closing) return; closing = true;
+  server.close(async () => { await store.close(); process.exit(0); });
+  setTimeout(() => { server.closeAllConnections(); }, 25000).unref();
+});
