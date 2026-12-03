@@ -1,5 +1,5 @@
 {
-  "name": "@proximus/sdk-monitoring",
+  "name": "@proximus/sdk-security-monitor",
   "version": "0.2.0-alpha.1",
   "description": "Proximus security-monitor API integration SDK - alpha",
   "type": "module",
