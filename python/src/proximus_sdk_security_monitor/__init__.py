@@ -18,3 +18,6 @@ from .monitor import (
     SandboxResult,
     run_sandbox_checks,
 )
+
+from .core import require_executable
+from .core import with_context
