@@ -25,7 +25,7 @@ This alpha crate is available as a local archive. Extract it and add a path depe
 
 ```toml
 [dependencies]
-proximus-sdk-security-monitor = { path = "./proximus-sdk-security-monitor-0.2.0-alpha.4" }
+proximus-sdk-security-monitor = { path = "./proximus-sdk-security-monitor-0.2.0-alpha.5" }
 ```
 
 ```sh
