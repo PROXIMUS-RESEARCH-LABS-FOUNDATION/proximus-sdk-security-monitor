@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 PROXIMUS Research Labs Foundation
 export * from "./core.js";
+export * from "./payment.js";
 import { createClient, identifier, oneOf, ProximusError, requestId, text, validateAction, type ClientOptions, type RequestOptions, type Review, type ReviewAction } from "./core.js";
 export interface MonitorEvent {
   event_id: string; event_type: "heartbeat" | "transaction" | "alert";
