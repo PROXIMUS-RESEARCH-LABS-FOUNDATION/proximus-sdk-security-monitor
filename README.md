@@ -1,6 +1,6 @@
 # Proximus Security monitoring SDK
 
-`@proximus/sdk-security-monitor` - `0.2.0-alpha.2`
+`@proximuslabs/sdk-security-monitor` - `0.2.0-alpha.2`
 
 API-first integration foundation from PROXIMUS Research Labs Foundation. Use the hosted API or a gateway on your own infrastructure. This is an unaudited alpha, not a complete wallet, payment processor or security engine.
 
@@ -32,13 +32,13 @@ For hosted workflows, see [testing tutorials](https://www.proximus.sh/documentat
 Install the SDK in your application:
 
 ```sh
-npm install @proximus/sdk-security-monitor@0.2.0-alpha.2
+npm install @proximuslabs/sdk-security-monitor@0.2.0-alpha.2
 ```
 
 A direct public download is also available:
 
 ```sh
-npm install https://www.proximus.sh/sdk/proximus-sdk-security-monitor-0.2.0-alpha.2.tgz
+npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.2.0-alpha.2.tgz
 ```
 
 Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK connects to `https://api.proximus.sh` by default. Customers do not deploy the security engine.
@@ -46,7 +46,7 @@ Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK 
 ## Monitoring
 
 ```js
-import { createSecurityMonitor } from "@proximus/sdk-security-monitor";
+import { createSecurityMonitor } from "@proximuslabs/sdk-security-monitor";
 const monitor = createSecurityMonitor({
   apiKey: process.env.PROXIMUS_API_KEY,
   baseUrl: process.env.PROXIMUS_BASE_URL,
@@ -72,7 +72,7 @@ Heartbeat default: 60 seconds, one in flight. `stop()` aborts the current reques
 ## Payload and small load tests
 
 ```js
-import { runSandboxChecks } from "@proximus/sdk-security-monitor";
+import { runSandboxChecks } from "@proximuslabs/sdk-security-monitor";
 const results = await runSandboxChecks({
   apiKey: process.env.PROXIMUS_SANDBOX_KEY,
   baseUrl: process.env.PROXIMUS_BASE_URL,
