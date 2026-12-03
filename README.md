@@ -7,13 +7,13 @@ Send application heartbeats and security events, and test how your integration h
 Install the SDK in your application:
 
 ```sh
-npm install @proximuslabs/sdk-security-monitor@0.2.0-alpha.3
+npm install @proximuslabs/sdk-security-monitor@0.2.0-alpha.4
 ```
 
 A direct public download is also available:
 
 ```sh
-npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.2.0-alpha.3.tgz
+npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.2.0-alpha.4.tgz
 ```
 
 Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK connects to `https://api.proximus.sh` by default. Customers do not deploy the security engine.
@@ -79,14 +79,16 @@ See the [integration guide](https://www.proximus.sh/documentation/security-prote
 
 ## Shared configuration and errors
 
-- `apiKey`: scoped server-side API key. `review:write` for review submission, `reviews:read` for retrieval; monitoring additionally needs `monitor:write` and a linked integration.
+- `apiKey`: scoped server-side API key. `review:write` for review submission, `security:execute` for execution authorization, `reviews:read` for retrieval and capabilities. monitoring additionally needs `monitor:write` and a linked integration.
 - `baseUrl`: defaults to `https://api.proximus.sh`. Set your own HTTPS gateway URL for self-hosting. Loopback HTTP is allowed locally. A base path such as `https://app.example/security` is supported when your proxy mounts the contract there. The SDK does not follow redirects or send browser cookies.
 - `fetch`: optional compatible implementation for your runtime. `timeoutMs`: default 15000, maximum 120000. Pass `{ signal }` to each request.
 - Supply an immutable `requestId`. Reuse it with the identical body for retries. The SDK never retries or charges automatically. `requestId()` generates a secure UUID where `crypto.randomUUID` is available.
 - `ProximusError` exposes `code`, `status` and `retryAfter`; it never includes your secret key or raw error response. 401/403 require configuration fixes, 402 is a hosted credit limit, 409 is a conflict/in-progress request, 429 is a rate limit and 503 is unavailable analysis. First retrieve uncertain reviews before deciding to submit another ID.
 - `client.getReview(requestId)` returns the backend's stored review record. Hosted and reference-gateway storage shapes may differ; use the submitted review response for immediate execution gating.
-- `reviewAndExecute` and wallet/payment guards call execution only on a valid matching allow response. Execution callbacks can still be called again if your app reruns the helper; protect all money movement with wallet/PSP idempotency.
+- `reviewAndExecute` and wallet/payment guards require an exact, unexpired action binding and a fresh execution claim. On your backend, call `client.authorize(action)` to produce this response. Use a durable execution ID and wallet or payment-provider idempotency. A claimed attempt must be reconciled before retrying.
 - No telemetry, private-key custody, background scanning or direct database access is performed by these SDKs.
+
+Use `client.capabilities()` to read the current supported networks, checks and behavior-model availability. Solana protection includes `external_state` by default, so unavailable chain simulation pauses execution.
 
 ## Platforms
 
@@ -107,7 +109,7 @@ All six SDK products are available in TypeScript, Go, Python and Rust under Apac
 | Python | [python/README.md](python/README.md) - Python 3.10+, standard library, typed inputs |
 | Rust | [rust/README.md](rust/README.md) - blocking reqwest, serde types |
 
-Public release packages are available through the installation guide. Python uses the equivalent version 0.2.0a3. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
+Public release packages are available through the installation guide. Python uses the equivalent version 0.2.0a4. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
 
 ## Platform APIs
 
@@ -119,4 +121,4 @@ Bug reports, examples and pull requests are welcome. Read [CONTRIBUTING.md](CONT
 
 ## License
 
-Apache-2.0. Copyright PROXIMUS Research Labs Foundation. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright 2026 PROXIMUS Research Labs Foundation. The SDK is licensed under Apache 2.0, which permits integration, modification and commercial use subject to its terms. The license grants permission to use the code, it does not transfer copyright or grant rights to PROXIMUS trademarks. Hosted services have separate access and pricing terms. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

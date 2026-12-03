@@ -1,6 +1,6 @@
 {
   "name": "@proximuslabs/sdk-security-monitor",
-  "version": "0.2.0-alpha.3",
+  "version": "0.2.0-alpha.4",
   "description": "Proximus security-monitor API integration SDK - alpha",
   "type": "module",
   "main": "./dist/cjs/index.js",
