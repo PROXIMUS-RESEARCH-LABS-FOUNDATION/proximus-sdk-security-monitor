@@ -56,3 +56,7 @@ Duplicate event IDs preserve their original receipt time, so replayed heartbeats
 Run `npm test` in this directory after the parent SDK build. Set `PROXIMUS_TEST_POSTGRES_URL` to a disposable test database to run the same storage contract against PostgreSQL. Test data uses random workspace identifiers.
 
 Enterprise deployment assistance, dedicated compute and support are custom priced. These services do not restrict the Apache-2.0 rights granted for the SDK/reference code.
+
+## Request traffic monitoring
+
+The 0.3 SDK request-traffic methods use the hosted PROXIMUS API. This reference gateway implements the earlier heartbeat, alert and action-review contracts. It does not implement `/traffic`, `/traffic/evaluate` or `/monitoring` and does not provide the hosted dashboard, traffic correlation or retention service.

@@ -1,6 +1,6 @@
 {
   "name": "@proximuslabs/sdk-security-monitor",
-  "version": "0.2.0-alpha.5",
+  "version": "0.3.0-alpha.1",
   "description": "Proximus security-monitor API integration SDK - alpha",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -37,7 +37,8 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/node": "^22.10.2"
   },
   "license": "Apache-2.0",
   "publishConfig": {

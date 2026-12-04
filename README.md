@@ -1,24 +1,75 @@
 # Proximus Security monitoring SDK
 
-Send application heartbeats and security events, and test how your integration handles review decisions. Create an API key in your PROXIMUS dashboard, install the SDK and connect to the hosted API.
+Monitor application requests, detect suspicious inputs and repeated activity, and enforce your threat policies before a request handler runs. Create an API key in your PROXIMUS dashboard, install the SDK and connect to the hosted API.
 
 ## Install
 
 Install the SDK in your application:
 
 ```sh
-npm install @proximuslabs/sdk-security-monitor@0.2.0-alpha.5
+npm install @proximuslabs/sdk-security-monitor@0.3.0-alpha.1
 ```
 
 A direct public download is also available:
 
 ```sh
-npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.2.0-alpha.5.tgz
+npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.3.0-alpha.1.tgz
 ```
 
 Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK connects to `https://api.proximus.sh` by default. Customers do not deploy the security engine.
 
-## Monitoring
+## Request monitoring
+
+Follow the [complete Security Monitor tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for dashboard setup, screenshots, request guards, trusted IPs, Cloudflare and Vercel logs, and production verification.
+
+1. Create a key with `monitor:write` in **API keys**.
+2. In **Integrations**, add your application, choose its environment and link that key.
+3. Copy the application ID from **Connection guide**.
+4. Install the SDK in the server or collector that handles requests.
+5. Open **Security**, select the application's settings and configure monitoring actions.
+6. Verify requests in **Requests** and detections in **Findings** before enabling enforcement.
+
+```ts
+import { createSecurityMonitor, withRequestMonitoring } from '@proximuslabs/sdk-security-monitor';
+const monitor = createSecurityMonitor({
+  apiKey: process.env.PROXIMUS_API_KEY!,
+  integrationId: process.env.PROXIMUS_INTEGRATION_ID!,
+});
+export const GET = withRequestMonitoring(monitor,
+  async () => Response.json({ ok: true }),
+  { route: '/api/health', enforce: true, deadlineMs: 400,
+    onError: error => console.error('Monitoring delivery failed', error.code) });
+```
+
+The application policy starts in Observe mode. Enforce returns a configured `block` or `challenge` decision. The wrapper stops before the handler when either is returned. A missing challenge handler blocks. Monitoring failures also stop execution unless you explicitly select `failureMode: 'open'`. Your existing authentication, authorization and parameterized database queries still apply.
+
+Pass selected public fields through the `inputs` callback. Use `identify` for identities and client IPs obtained from a trusted server or verified proxy. Do not copy arbitrary forwarded headers. Full request bodies, passwords, cookies and authorization headers must not be sent. Input values are inspected transiently and excluded from stored events.
+
+| Method | Purpose |
+| --- | --- |
+| `monitor.evaluate(event)` | Evaluate before execution, returns action, detections and decision ID |
+| `monitor.report(events)` | Store 1-25 request or response events, returns a receipt for each |
+| `monitor.configuration()` | Read the application's current policy and capabilities |
+| `withRequestMonitoring(...)` | Instrument a Web Request or Next.js handler |
+| `createTrafficQueue(...)` | Bounded in-memory report queue with retries and explicit drop callbacks |
+| `createLogReceiver(...)` | Authenticated Cloudflare Logpush or Vercel drain receiver |
+
+Use a new event ID for each observation and the same request ID for its evaluation and outcome. Exact retries retain the original event ID and body. Response reports reference the evaluation's `decision_id`. Inspect partial failure receipts. The TypeScript queue retries transient failures and rate limits, with bounded backoff, memory and shutdown time. Use your own durable queue when events must survive a process restart.
+
+Reports are limited to 64 KiB per call. Only connected sources are visible. A catalog entry does not imply a detector evaluated it. Responses identify input coverage, bounded traffic-window coverage and behavior-model availability. The 400 ms setting is a client deadline, not a latency guarantee.
+
+### Language equivalents
+
+| TypeScript | Python | Go | Rust |
+| --- | --- | --- | --- |
+| `evaluate` | `evaluate_traffic` | `EvaluateTraffic` | `evaluate_traffic` |
+| `report` | `report_traffic` | `ReportTraffic` | `report_traffic` |
+| `configuration` | `monitoring_configuration` | `MonitoringConfiguration` | `monitoring_configuration` |
+| `withRequestMonitoring` | `guard` | `MonitorHTTP` | `guard_traffic` |
+
+Python and Rust guards return the decision with your result. Report the resulting response and application signals separately. Go HTTP middleware reports the outcome and sends delivery failures to `OnError`. TypeScript has the provider receivers and queue. Other languages can send normalized events with `report_traffic` or `ReportTraffic`.
+
+## Heartbeats and alerts
 
 ```js
 import { createSecurityMonitor } from "@proximuslabs/sdk-security-monitor";
@@ -42,7 +93,7 @@ await monitor.record({
 
 Link this API key to the integration through an authenticated admin flow. The hosted API verifies workspace, environment, scope and linked key. A heartbeat proves possession of that key, not independent domain ownership or chain state. The SDK never grants itself integration ownership. Connection status uses fresh API activity; installed SDK version is not yet automatically detected.
 
-Heartbeat default: 60 seconds, one in flight. `stop()` aborts the current request and timer. Supply `onError`; do not silently ignore delivery failures. An exception in your error callback stops the loop. Individual events support retry by reusing the same event ID and body; fresh activity needs a new ID. No automatic retry queue is included yet.
+Heartbeat default: 60 seconds, one in flight. `stop()` aborts the current request and timer. Supply `onError`; do not silently ignore delivery failures. An exception in your error callback stops the loop. Individual events support retry by reusing the same event ID and body; fresh activity needs a new ID. The request-traffic queue is separate from this legacy heartbeat and alert interface.
 
 ## Payload and small load tests
 
@@ -67,7 +118,7 @@ const results = await runSandboxChecks({
 
 ## Self-hosting
 
-The repository's `self-hosted/` directory contains a standalone single-tenant gateway, SQLite/PostgreSQL adapters, a Dockerfile and setup instructions. All six SDKs connect to it by changing `baseUrl`. It does not contact Proximus and returns unavailable until you provide compute. See [self-hosting](self-hosted/README.md). The downloadable source archive includes the gateway; the npm SDK tarball does not.
+The repository's `self-hosted/` directory contains a standalone single-tenant gateway, SQLite/PostgreSQL adapters, a Dockerfile and setup instructions. Existing action-review and heartbeat APIs connect to it by changing `baseUrl`. The new request-traffic endpoints require the hosted PROXIMUS API. It does not contact Proximus and returns unavailable until you provide compute. See [self-hosting](self-hosted/README.md). The downloadable source archive includes the gateway; the npm SDK tarball does not.
 
 ## Protect an action
 
@@ -82,7 +133,7 @@ See the [integration guide](https://www.proximus.sh/documentation/security-prote
 - `apiKey`: scoped server-side API key. `review:write` for review submission, `security:execute` for execution authorization, `reviews:read` for retrieval and capabilities. monitoring additionally needs `monitor:write` and a linked integration.
 - `baseUrl`: defaults to `https://api.proximus.sh`. Set your own HTTPS gateway URL for self-hosting. Loopback HTTP is allowed locally. A base path such as `https://app.example/security` is supported when your proxy mounts the contract there. The SDK does not follow redirects or send browser cookies.
 - `fetch`: optional compatible implementation for your runtime. `timeoutMs`: default 15000, maximum 120000. Pass `{ signal }` to each request.
-- Supply an immutable `requestId`. Reuse it with the identical body for retries. The SDK never retries or charges automatically. `requestId()` generates a secure UUID where `crypto.randomUUID` is available.
+- Supply an immutable `requestId`. Reuse it with the identical body for retries. Action reviews never retry or charge automatically. The opt-in traffic queue retries monitoring deliveries. `requestId()` generates a secure UUID where `crypto.randomUUID` is available.
 - `ProximusError` exposes `code`, `status` and `retryAfter`; it never includes your secret key or raw error response. 401/403 require configuration fixes, 402 is a hosted credit limit, 409 is a conflict/in-progress request, 429 is a rate limit and 503 is unavailable analysis. First retrieve uncertain reviews before deciding to submit another ID.
 - `client.getReview(requestId)` returns the backend's stored review record. Hosted and reference-gateway storage shapes may differ; use the submitted review response for immediate execution gating.
 - `reviewAndExecute` and wallet/payment guards require an exact, unexpired action binding and a fresh execution claim. On your backend, call `client.authorize(action)` to produce this response. Use a durable execution ID and wallet or payment-provider idempotency. A claimed attempt must be reconciled before retrying.
@@ -109,7 +160,7 @@ All six SDK products are available in TypeScript, Go, Python and Rust under Apac
 | Python | [python/README.md](python/README.md) - Python 3.10+, standard library, typed inputs |
 | Rust | [rust/README.md](rust/README.md) - blocking reqwest, serde types |
 
-Public release packages are available through the installation guide. Python uses the equivalent version 0.2.0a5. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
+Public release packages are available through the installation guide. Python uses the equivalent version 0.3.0a1. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
 
 ## Platform APIs
 

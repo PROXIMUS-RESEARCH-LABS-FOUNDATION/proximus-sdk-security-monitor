@@ -2,6 +2,9 @@
 // Copyright 2026 PROXIMUS Research Labs Foundation
 export * from "./core.js";
 export * from "./payment.js";
+export * from "./traffic.js";
+export * from "./collectors.js";
+import { createTrafficMonitor } from "./traffic.js";
 import { createClient, identifier, oneOf, ProximusError, requestId, text, validateAction, type ClientOptions, type RequestOptions, type Review, type ReviewAction } from "./core.js";
 export interface MonitorEvent {
   event_id: string; event_type: "heartbeat" | "transaction" | "alert";
@@ -38,7 +41,7 @@ export function createSecurityMonitor(options: ClientOptions & { integrationId: 
     void tick();
     return { stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return Object.freeze({ ...client, record, startHeartbeat, heartbeat: (eventId = requestId(), opts?: RequestOptions) => record({ event_id: eventId, event_type: "heartbeat" }, opts) });
+  return Object.freeze({ ...client, ...createTrafficMonitor(options), record, startHeartbeat, heartbeat: (eventId = requestId(), opts?: RequestOptions) => record({ event_id: eventId, event_type: "heartbeat" }, opts) });
 }
 export interface SandboxCase { name: string; action: ReviewAction; expected: Review["verdict"] }
 export interface SandboxResult { name: string; requestId: string; passed: boolean; verdict?: Review["verdict"]; error?: string; latencyMs: number }

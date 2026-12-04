@@ -51,7 +51,7 @@ impl MonitorEvent {
 #[derive(Clone)]
 pub struct SecurityMonitor {
     pub client: Client,
-    integration_id: String,
+    pub(crate) integration_id: String,
 }
 impl SecurityMonitor {
     pub fn new(client: Client, integration_id: &str) -> Result<Self> {

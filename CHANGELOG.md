@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0-alpha.1 - 2026-12-04
+
+- Request and response monitoring, linked to shared threat models.
+- Selected input checks, application security signals and trusted client identity.
+- Request guards in TypeScript, Python, Go and Rust.
+- Web Request and Go HTTP middleware, plus a bounded TypeScript delivery queue.
+- Authenticated Cloudflare Logpush and Vercel drain receivers.
+- Stable event IDs, partial failure receipts and observe or enforce policies.
+
+
 ## 0.2.0-alpha.5 - 2026-12-03
 
 - Add matching payment fee estimates and guarded provider execution in Python, Go and Rust.

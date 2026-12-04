@@ -85,7 +85,10 @@ class Heartbeat:
         self.stop()
 
 
-class SecurityMonitor(Client):
+from .traffic import TrafficMethods
+
+
+class SecurityMonitor(TrafficMethods, Client):
     def __init__(self, api_key: str, integration_id: str, **options):
         if not re.fullmatch(
             r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}", integration_id

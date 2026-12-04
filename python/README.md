@@ -22,7 +22,7 @@ Transport uses HTTPS (loopback HTTP for local tests), rejects redirects, bounds 
 ## Python 3.10+
 
 ```sh
-python -m pip install https://www.proximus.sh/sdk/proximus_sdk_security_monitor-0.2.0a5-py3-none-any.whl
+python -m pip install https://www.proximus.sh/sdk/proximus_sdk_security_monitor-0.3.0a1-py3-none-any.whl
 ```
 
 ```python
@@ -49,3 +49,7 @@ A Sandbox review key does not switch a wallet to a blockchain testnet. No real p
 ## Contributing
 
 Examples, documentation improvements and bug reports are welcome. See the repository's [contribution guide](../CONTRIBUTING.md).
+
+## Request monitoring
+
+Use the typed `TrafficEvent` API to evaluate requests and report their outcomes. See the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for application setup, language examples, threat actions and verification. The request-traffic endpoints use the hosted API.

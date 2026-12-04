@@ -353,3 +353,57 @@ fn review_only_cannot_execute() {
         assert!(result.is_err());
     }
 }
+
+#[test]
+fn traffic_guards_binding_and_redaction() {
+    let event = TrafficEvent {
+        event_id: "event_1".into(),
+        request_id: "req_1".into(),
+        occurred_at: "2026-12-04T10:00:00Z".into(),
+        method: "POST".into(),
+        host: "example.test".into(),
+        route: "/login".into(),
+        inputs: vec![
+            InspectedInput {
+                field: "password".into(),
+                value: "secret".into(),
+                kind: "text".into(),
+            },
+            InspectedInput {
+                field: "q".into(),
+                value: "hello".into(),
+                kind: "text".into(),
+            },
+        ],
+        ..Default::default()
+    };
+    assert_eq!(event.body().unwrap()["inputs"].as_array().unwrap().len(), 1);
+    for (action, env, allowed) in [
+        ("observe", "sandbox", true),
+        ("block", "sandbox", false),
+        ("challenge", "sandbox", false),
+        ("observe", "production", false),
+    ] {
+        let body = json!({"ok":true,"status":200,"id":"10000000-0000-4000-8000-000000000001","event_id":"event_1","request_id":"req_1","environment":env,"action":action,"mode":"enforce","detections":[],"catalog_version":"test","detector_version":"test","policy_revision":0,"coverage":{},"received_at":"2026-12-04T10:00:00Z","replayed":false});
+        let (base, rx, worker) = server(200, body.to_string(), Duration::ZERO);
+        let m = SecurityMonitor::new(
+            Client::with_options("prox_test_fixture", &base, Duration::from_secs(2)).unwrap(),
+            "10000000-0000-4000-8000-000000000001",
+        )
+        .unwrap();
+        let mut called = false;
+        let result = m.guard_traffic(&event, &Cancellation::new(), |_| {
+            called = true;
+            Ok(())
+        });
+        assert_eq!(called, allowed);
+        assert_eq!(result.is_ok(), allowed);
+        let wire = rx.recv().unwrap();
+        assert!(!wire.contains("secret"));
+        assert!(wire.contains("/traffic/evaluate"));
+        worker.join().unwrap();
+    }
+    let mut invalid = event;
+    invalid.route = "/login?secret=value".into();
+    assert!(invalid.body().is_err());
+}

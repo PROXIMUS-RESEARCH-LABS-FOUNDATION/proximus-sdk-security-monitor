@@ -50,3 +50,7 @@ A Sandbox review key does not switch a wallet to a blockchain testnet. No real p
 ## Contributing
 
 Examples, documentation improvements and bug reports are welcome. See the repository's [contribution guide](../CONTRIBUTING.md).
+
+## Request monitoring
+
+Use the typed `TrafficEvent` API to evaluate requests and report their outcomes. See the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for application setup, language examples, threat actions and verification. The request-traffic endpoints use the hosted API.
