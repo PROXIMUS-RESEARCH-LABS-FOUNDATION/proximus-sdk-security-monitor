@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 PROXIMUS Research Labs Foundation
 import { createClient, ProximusError, requestId, type ClientOptions, type RequestOptions } from './core.js';
-export const MONITOR_VERSION = '0.3.0-alpha.2';
+export const MONITOR_VERSION = '0.3.0-alpha.3';
 export type SecuritySignal = 'object_access_denied'|'function_access_denied'|'protected_field_rejected'|'authentication_failed'|'authentication_succeeded'|'session_rejected'|'outbound_destination_blocked'|'upload_quarantined'|'export_limit_exceeded'|'webhook_signature_rejected'|'webhook_replayed'|'cors_rejected'|'csrf_rejected'|'workflow_rejected'|'duplicate_execution_rejected'|'jwt_rejected'|'resource_limit_exceeded';
 export interface InspectedInput { field: string; value: string; kind?: 'text'|'code'|'path'|'url' }
 export interface EdgeContext {country?:string;asn?:number;tls_version?:'TLSv1'|'TLSv1.1'|'TLSv1.2'|'TLSv1.3'|'unknown';rule_ids?:string[];action?:'allow'|'block'|'challenge'|'log'|'unknown';bot_score?:number;waf_score?:number}

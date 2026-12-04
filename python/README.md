@@ -22,7 +22,7 @@ Transport uses HTTPS (loopback HTTP for local tests), rejects redirects, bounds 
 ## Python 3.10+
 
 ```sh
-python -m pip install https://www.proximus.sh/sdk/proximus_sdk_security_monitor-0.3.0a2-py3-none-any.whl
+python -m pip install https://www.proximus.sh/sdk/proximus_sdk_security_monitor-0.3.0a3-py3-none-any.whl
 ```
 
 ```python
@@ -56,9 +56,9 @@ Use the typed `TrafficEvent` API to evaluate requests and report their outcomes.
 
 ## Hosted traffic monitoring
 
-Version `0.3.0-alpha.2` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
+Version `0.3.0-alpha.3` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
 
-Activate a workspace trial or 30-day allowance from **Security > Monitoring access** before sending traffic. Trial access includes 100,000 requests for 7 days. A 300-credit purchase includes 1 million requests for 30 days, shared across applications and environments. A request and response with the same integration and request ID count once. No automatic renewal or hourly charge applies. Raw event retention is at most 7 days.
+Install the SDK, add an application in Integrations and select **Start monitoring - 10 credits/day** in **Billing > Active services** or **Security > Security Monitor**. Monitoring deducts 10 whole credits per 24 hours while enabled, or 300 credits over 30 days. One million requests per 30 days are shared across workspace applications and environments. A request and response with the same integration and request ID count once. Stop anytime to prevent future daily charges. Insufficient credits pause monitoring and adding credits resumes an enabled service without back-charging paused days. Low-credit alerts and billing emails link to Billing, including after sign-in. There is no trial or separate monthly pass. Raw event retention is at most 7 days. Follow the [current integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for setup, request limits and failure handling.
 
 Detection explanations include observed evidence, impact, severity rationale, remediation and verification steps. An attempted attack does not prove a successful exploit. Configure your failure behavior, collect response outcomes and monitor delivery errors. Inline timeouts are client deadlines, not a network SLA.
 

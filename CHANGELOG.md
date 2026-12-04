@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha.3 - 2026-12-04
+
+- Align installation guides in all four languages with daily prepaid monitoring.
+- Document Start and Stop, low-credit recovery, billing links and the shared request allowance.
+- Runtime APIs remain compatible with 0.3.0-alpha.2. Existing installations use daily billing after the workspace enables the service.
+
 ## 0.3.0-alpha.2
 
 - Dedicated hosted traffic ingestion for TypeScript, Python and Go. Rust provides `SecurityMonitor::hosted` while retaining custom-client construction.
