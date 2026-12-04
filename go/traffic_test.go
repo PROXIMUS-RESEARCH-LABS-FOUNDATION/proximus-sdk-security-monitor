@@ -71,3 +71,15 @@ func TestTrafficRedaction(t *testing.T) {
 		t.Fatal("query retained")
 	}
 }
+
+func TestDetectionExplanationCompatibility(t *testing.T) {
+	for _, raw := range []string{`{"model_id":"sql"}`, `{"model_id":"sql","explanation":{"title":"SQL Injection","remediation":["Use bound parameters"],"verification":["Repeat the controlled test"]}}`} {
+		var detection TrafficDetection
+		if err := json.Unmarshal([]byte(raw), &detection); err != nil {
+			t.Fatal(err)
+		}
+		if len(raw) > 30 && (detection.Explanation == nil || len(detection.Explanation.Remediation) != 1) {
+			t.Fatal("remediation missing")
+		}
+	}
+}

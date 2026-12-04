@@ -51,9 +51,22 @@ impl MonitorEvent {
 #[derive(Clone)]
 pub struct SecurityMonitor {
     pub client: Client,
+    pub(crate) traffic_client: Client,
     pub(crate) integration_id: String,
 }
 impl SecurityMonitor {
+    /// Hosted monitoring with dedicated traffic ingestion and the platform heartbeat endpoint.
+    pub fn hosted(api_key: impl Into<String>, integration_id: &str) -> Result<Self> {
+        let key = api_key.into();
+        let mut monitor = Self::new(Client::new(key.clone())?, integration_id)?;
+        monitor.traffic_client = Client::with_options(
+            key,
+            "https://api.v1.proximus.sh/monitor",
+            Duration::from_secs(15),
+        )?;
+        Ok(monitor)
+    }
+
     pub fn new(client: Client, integration_id: &str) -> Result<Self> {
         let parts: Vec<_> = integration_id.split('-').collect();
         if parts.len() != 5
@@ -65,6 +78,7 @@ impl SecurityMonitor {
             return Err(invalid("Invalid integration UUID."));
         }
         Ok(Self {
+            traffic_client: client.clone(),
             client,
             integration_id: integration_id.into(),
         })

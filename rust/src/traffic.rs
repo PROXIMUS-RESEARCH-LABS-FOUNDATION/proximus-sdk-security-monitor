@@ -132,7 +132,20 @@ impl TrafficEvent {
     }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FindingExplanation {
+    pub title: String,
+    pub summary: String,
+    pub evidence: String,
+    pub impact: String,
+    pub severity_reason: String,
+    pub remediation: Vec<String>,
+    pub verification: Vec<String>,
+    pub limitation: String,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TrafficDetection {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<FindingExplanation>,
     pub model_id: String,
     pub detector_id: String,
     pub detector_version: u32,
@@ -199,7 +212,7 @@ impl SecurityMonitor {
         Ok(d)
     }
     pub fn monitoring_configuration(&self, cancel: &Cancellation) -> Result<Value> {
-        self.client.request(
+        self.traffic_client.request(
             "GET",
             &format!("/v1/integrations/{}/monitoring", self.integration_id),
             None,
@@ -221,7 +234,7 @@ impl SecurityMonitor {
             ));
         }
         let body = stable.body()?;
-        let result = self.client.request(
+        let result = self.traffic_client.request(
             "POST",
             &format!("/v1/integrations/{}/traffic/evaluate", self.integration_id),
             Some(&body),
@@ -246,7 +259,7 @@ impl SecurityMonitor {
             .iter()
             .map(TrafficEvent::body)
             .collect::<Result<_>>()?;
-        let result = self.client.request(
+        let result = self.traffic_client.request(
             "POST",
             &format!("/v1/integrations/{}/traffic", self.integration_id),
             Some(&json!({"events":bodies})),
@@ -297,5 +310,24 @@ impl SecurityMonitor {
         }
         let result = execute(&decision)?;
         Ok((decision, result))
+    }
+}
+
+#[cfg(test)]
+mod explanation_tests {
+    use super::*;
+    #[test]
+    fn explanation_survives_decoding_and_old_responses_remain_valid() {
+        let mut raw = json!({"model_id":"sql","detector_id":"input.sql","detector_version":1,"severity":"high","confidence":"high","stage":"attempt","evidence":{}});
+        assert!(serde_json::from_value::<TrafficDetection>(raw.clone())
+            .unwrap()
+            .explanation
+            .is_none());
+        raw["explanation"] = json!({"title":"SQL Injection","summary":"Attempt","evidence":"query","impact":"Data access","severity_reason":"Selected input","remediation":["Use bound parameters"],"verification":["Repeat controlled test"],"limitation":"Not proof of compromise"});
+        let detection: TrafficDetection = serde_json::from_value(raw).unwrap();
+        assert_eq!(
+            detection.explanation.unwrap().remediation[0],
+            "Use bound parameters"
+        );
     }
 }

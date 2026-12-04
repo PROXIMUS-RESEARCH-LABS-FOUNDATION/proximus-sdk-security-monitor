@@ -60,14 +60,25 @@ type TrafficEvent struct {
 	Inspection            string              `json:"inspection,omitempty"`
 	AuthorizedTest        bool                `json:"authorized_test"`
 }
+type FindingExplanation struct {
+	Title          string   `json:"title"`
+	Summary        string   `json:"summary"`
+	Evidence       string   `json:"evidence"`
+	Impact         string   `json:"impact"`
+	SeverityReason string   `json:"severity_reason"`
+	Remediation    []string `json:"remediation"`
+	Verification   []string `json:"verification"`
+	Limitation     string   `json:"limitation"`
+}
 type TrafficDetection struct {
-	ModelID         string         `json:"model_id"`
-	DetectorID      string         `json:"detector_id"`
-	DetectorVersion int            `json:"detector_version"`
-	Severity        string         `json:"severity"`
-	Confidence      string         `json:"confidence"`
-	Stage           string         `json:"stage"`
-	Evidence        map[string]any `json:"evidence"`
+	Explanation     *FindingExplanation `json:"explanation,omitempty"`
+	ModelID         string              `json:"model_id"`
+	DetectorID      string              `json:"detector_id"`
+	DetectorVersion int                 `json:"detector_version"`
+	Severity        string              `json:"severity"`
+	Confidence      string              `json:"confidence"`
+	Stage           string              `json:"stage"`
+	Evidence        map[string]any      `json:"evidence"`
 }
 type TrafficDecision struct {
 	OK              bool               `json:"ok"`
@@ -126,7 +137,7 @@ func (m *SecurityMonitor) validateTraffic(d TrafficDecision, e TrafficEvent) err
 }
 func (m *SecurityMonitor) MonitoringConfiguration(ctx context.Context) (map[string]any, error) {
 	var result map[string]any
-	err := m.Request(ctx, "GET", "/v1/integrations/"+m.integrationID+"/monitoring", nil, "", &result)
+	err := m.trafficClient().Request(ctx, "GET", "/v1/integrations/"+m.integrationID+"/monitoring", nil, "", &result)
 	return result, err
 }
 func (m *SecurityMonitor) EvaluateTraffic(ctx context.Context, event TrafficEvent) (TrafficDecision, error) {
@@ -140,7 +151,7 @@ func (m *SecurityMonitor) EvaluateTraffic(ctx context.Context, event TrafficEven
 	if err != nil {
 		return result, err
 	}
-	err = m.Request(ctx, "POST", "/v1/integrations/"+m.integrationID+"/traffic/evaluate", body, "", &result)
+	err = m.trafficClient().Request(ctx, "POST", "/v1/integrations/"+m.integrationID+"/traffic/evaluate", body, "", &result)
 	if err == nil {
 		err = m.validateTraffic(result, event)
 	}
@@ -166,7 +177,7 @@ func (m *SecurityMonitor) ReportTraffic(ctx context.Context, events []TrafficEve
 	var result struct {
 		Receipts []TrafficDecision `json:"receipts"`
 	}
-	err := m.Request(ctx, "POST", "/v1/integrations/"+m.integrationID+"/traffic", map[string]any{"events": bodies}, "", &result)
+	err := m.trafficClient().Request(ctx, "POST", "/v1/integrations/"+m.integrationID+"/traffic", map[string]any{"events": bodies}, "", &result)
 	if err != nil {
 		return nil, err
 	}
@@ -296,4 +307,13 @@ func (m *SecurityMonitor) MonitorHTTP(next http.Handler, o TrafficMiddlewareOpti
 			reportError(fmt.Errorf("monitoring outcome: HTTP %d", receipts[0].Status))
 		}
 	})
+}
+
+// trafficClient preserves explicit endpoints and shares the existing connection pool.
+func (m *SecurityMonitor) trafficClient() *Client {
+	client := *m.Client
+	if client.baseURL == "https://api.proximus.sh" {
+		client.baseURL = "https://api.v1.proximus.sh/monitor"
+	}
+	return &client
 }

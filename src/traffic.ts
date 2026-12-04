@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 PROXIMUS Research Labs Foundation
 import { createClient, ProximusError, requestId, type ClientOptions, type RequestOptions } from './core.js';
-export const MONITOR_VERSION = '0.3.0-alpha.1';
+export const MONITOR_VERSION = '0.3.0-alpha.2';
 export type SecuritySignal = 'object_access_denied'|'function_access_denied'|'protected_field_rejected'|'authentication_failed'|'authentication_succeeded'|'session_rejected'|'outbound_destination_blocked'|'upload_quarantined'|'export_limit_exceeded'|'webhook_signature_rejected'|'webhook_replayed'|'cors_rejected'|'csrf_rejected'|'workflow_rejected'|'duplicate_execution_rejected'|'jwt_rejected'|'resource_limit_exceeded';
 export interface InspectedInput { field: string; value: string; kind?: 'text'|'code'|'path'|'url' }
 export interface EdgeContext {country?:string;asn?:number;tls_version?:'TLSv1'|'TLSv1.1'|'TLSv1.2'|'TLSv1.3'|'unknown';rule_ids?:string[];action?:'allow'|'block'|'challenge'|'log'|'unknown';bot_score?:number;waf_score?:number}
@@ -15,7 +15,8 @@ export interface TrafficEvent {
  authentication_subject?: string; enforcement?: 'none'|'observed'|'blocked'|'challenged'|'rate_limited'|'failed'; decision_id?: string;
  inspection?: 'complete'|'metadata_only'|'truncated'|'unsupported'; authorized_test?: boolean;
 }
-export interface TrafficDetection { model_id: string; detector_id: string; detector_version: number; severity: 'medium'|'high'|'critical'; confidence:'medium'|'high'; stage:'attempt'|'reported_control'|'pattern'; evidence: {field?:string;signal?:string;count?:number} }
+export interface FindingExplanation { title:string; summary:string; evidence:string; impact:string; severity_reason:string; remediation:string[]; verification:string[]; limitation:string }
+export interface TrafficDetection { explanation?:FindingExplanation; model_id: string; detector_id: string; detector_version: number; severity: 'medium'|'high'|'critical'; confidence:'medium'|'high'; stage:'attempt'|'reported_control'|'pattern'; evidence: {field?:string;signal?:string;count?:number} }
 export interface TrafficDecision {
  ok: true; status: number; id: string; event_id: string; request_id: string; environment: 'sandbox'|'production';
  action: 'observe'|'challenge'|'block'; mode: 'observe'|'enforce'; detections: TrafficDetection[];
@@ -49,7 +50,7 @@ function validateDecision(value:unknown,event:TrafficEvent,environment:string):T
 }
 export function createTrafficMonitor(options:ClientOptions&{integrationId:string}) {
  if(!uuid.test(options.integrationId))invalid('Invalid integration UUID.');
- const client=createClient(options);const base=`/v1/integrations/${options.integrationId}`;
+ const client=createClient({...options,baseUrl:options.baseUrl??'https://api.v1.proximus.sh/monitor'});const base=`/v1/integrations/${options.integrationId}`;
  const environment=options.apiKey.startsWith('prox_test_')?'sandbox':'production';
  async function evaluate(event:TrafficEvent,opts?:RequestOptions):Promise<TrafficDecision>{
   const stable=snapshot({...event,phase:'request',enforcement:'none'});
@@ -103,6 +104,7 @@ export interface WebMonitorOptions {
  signals?:(request:Request,response:Response)=>Promise<SecuritySignal[]>|SecuritySignal[];
  challenge?:(request:Request,decision:TrafficDecision)=>Promise<Response>|Response;
  schedule?:(work:Promise<void>)=>void;
+ queue?:Pick<ReturnType<typeof createTrafficQueue>,'enqueue'>;
  onError:(error:unknown)=>void;
 }
 /** Wrap a Web Request handler, including Next.js Route Handlers. Identity must come from trusted server context. */
@@ -130,7 +132,7 @@ export function withRequestMonitoring(monitor:TrafficMonitor,handler:(request:Re
    else response=new Response('Request could not be completed.',{status:503});
   }
   const outcome:TrafficEvent={...event,event_id:requestId(),phase:'response',occurred_at:new Date().toISOString(),inputs:decision?[]:event.inputs,status:response.status,duration_ms:Math.round(performance.now()-started),enforcement,...(decision?{decision_id:decision.id}:{})};
-  const delivery=(async()=>{try{outcome.signals=await options.signals?.(request,response)??[];const receipts=await monitor.report([outcome]);if(!receipts[0]?.ok)throw new ProximusError('Monitoring outcome was not recorded.','DELIVERY_FAILED');}catch(error){notify(error);}})();
+  const delivery=(async()=>{try{outcome.signals=await options.signals?.(request,response)??[];if(options.queue){if(!options.queue.enqueue(outcome))throw new ProximusError('Monitoring queue rejected the outcome.','DELIVERY_FAILED');return;}const receipts=await monitor.report([outcome]);if(!receipts[0]?.ok)throw new ProximusError('Monitoring outcome was not recorded.','DELIVERY_FAILED');}catch(error){notify(error);}})();
   if(options.schedule)options.schedule(delivery);else await delivery;
   const returned=new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers});returned.headers.set('x-proximus-request-id',event.request_id);return returned;
  };

@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.3.0-alpha.1 - 2026-12-04
+## 0.3.0-alpha.2
+
+- Dedicated hosted traffic ingestion for TypeScript, Python and Go. Rust provides `SecurityMonitor::hosted` while retaining custom-client construction.
+- Findings include severity reasoning, redacted evidence, remediation and verification steps.
+- Request and response pairs share one metered request. Retries retain their original event ID.
+- The Web Request adapter supports a bounded delivery queue without waiting for an outcome upload.
+- Workspace trial and prepaid access are configured in Security > Monitoring access.
+
+
+## 0.3.0-alpha.2 - 2026-12-04
 
 - Request and response monitoring, linked to shared threat models.
 - Selected input checks, application security signals and trusted client identity.

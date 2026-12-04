@@ -42,3 +42,12 @@ test('Vercel receiver authenticates the exact raw payload before submitting it',
  assert.equal((await receive(new Request('https://example.test/logs',{method:'POST',body}))).status,401);assert.equal(count,0);
  const response=await receive(new Request('https://example.test/logs',{method:'POST',body,headers:{'x-vercel-signature':createHmac('sha1',secret).update(body).digest('hex')}}));assert.equal(response.status,200);assert.equal(count,1);
 });
+
+test('hosted traffic uses the dedicated endpoint and custom endpoints remain explicit',async()=>{
+ let url;const monitor=createTrafficMonitor({...options,baseUrl:undefined,fetch:transport('observe',(_body,u)=>url=u)});await monitor.evaluate(event());assert.ok(String(url).startsWith('https://api.v1.proximus.sh/monitor/v1/integrations/'));
+});
+test('queued response delivery does not wait for a remote report',async()=>{
+ let queued;const monitor={report:()=>{throw Error('direct delivery must not run');}};
+ const response=await withRequestMonitoring(monitor,()=>new Response('ok'),{route:'/search',queue:{enqueue:e=>{queued=e;return true;}},onError:assert.fail})(new Request('https://example.test/search'));
+ assert.equal(response.status,200);assert.equal(queued.phase,'response');assert.equal(queued.request_id,response.headers.get('x-proximus-request-id'));
+});

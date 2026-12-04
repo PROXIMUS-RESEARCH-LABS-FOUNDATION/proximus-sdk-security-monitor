@@ -7,13 +7,13 @@ Monitor application requests, detect suspicious inputs and repeated activity, an
 Install the SDK in your application:
 
 ```sh
-npm install @proximuslabs/sdk-security-monitor@0.3.0-alpha.1
+npm install @proximuslabs/sdk-security-monitor@0.3.0-alpha.2
 ```
 
 A direct public download is also available:
 
 ```sh
-npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.3.0-alpha.1.tgz
+npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.3.0-alpha.2.tgz
 ```
 
 Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK connects to `https://api.proximus.sh` by default. Customers do not deploy the security engine.
@@ -160,7 +160,7 @@ All six SDK products are available in TypeScript, Go, Python and Rust under Apac
 | Python | [python/README.md](python/README.md) - Python 3.10+, standard library, typed inputs |
 | Rust | [rust/README.md](rust/README.md) - blocking reqwest, serde types |
 
-Public release packages are available through the installation guide. Python uses the equivalent version 0.3.0a1. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
+Public release packages are available through the installation guide. Python uses the equivalent version 0.3.0a2. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
 
 ## Platform APIs
 
@@ -181,3 +181,13 @@ Use `estimatePaymentFees` to calculate the PROXIMUS curve, partner fees and a ne
 The same workflow is available as `estimate_payment_fees` and `prepare_and_execute_payment` in Python and Rust, and `EstimatePaymentFees` and `PrepareAndExecutePayment` in Go. Amounts use integer strings. The estimate does not sign a transaction or collect a payment.
 
 See [payment integration](https://www.proximus.sh/documentation/sdk-payment-integration) for arguments, return values, examples and supported execution responsibilities.
+
+## Hosted traffic monitoring
+
+Version `0.3.0-alpha.2` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
+
+Activate a workspace trial or 30-day allowance from **Security > Monitoring access** before sending traffic. Trial access includes 100,000 requests for 7 days. A 300-credit purchase includes 1 million requests for 30 days, shared across applications and environments. A request and response with the same integration and request ID count once. No automatic renewal or hourly charge applies. Raw event retention is at most 7 days.
+
+Detection explanations include observed evidence, impact, severity rationale, remediation and verification steps. An attempted attack does not prove a successful exploit. Configure your failure behavior, collect response outcomes and monitor delivery errors. Inline timeouts are client deadlines, not a network SLA.
+
+Follow the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration).

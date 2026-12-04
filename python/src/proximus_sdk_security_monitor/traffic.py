@@ -1,3 +1,4 @@
+import copy
 # SPDX-License-Identifier: Apache-2.0
 """Request monitoring, selected-input inspection and enforcement helpers."""
 from dataclasses import dataclass, field, asdict, replace
@@ -76,21 +77,28 @@ def _decision(monitor, result, event):
     return result
 
 class TrafficMethods:
+    def _traffic_request(self, path, **kwargs):
+        # Preserve custom endpoints and transports without mutating a shared client.
+        client = copy.copy(self)
+        if client.base_url == 'https://api.proximus.sh':
+            client.base_url = 'https://api.v1.proximus.sh/monitor'
+        return client.request(path, **kwargs)
+
     def monitoring_configuration(self, *, cancel=None):
-        return self.request(f'/v1/integrations/{self.integration_id}/monitoring', cancel=cancel)
+        return self._traffic_request(f'/v1/integrations/{self.integration_id}/monitoring', cancel=cancel)
 
     def evaluate_traffic(self, event: TrafficEvent, *, cancel=None):
         stable = replace(event, phase='request', enforcement='none').to_dict()
         if stable.get('decision_id'):
             invalid('A new evaluation cannot reference a previous decision.')
-        result = self.request(f'/v1/integrations/{self.integration_id}/traffic/evaluate', method='POST', body=stable, cancel=cancel)
+        result = self._traffic_request(f'/v1/integrations/{self.integration_id}/traffic/evaluate', method='POST', body=stable, cancel=cancel)
         return _decision(self, result, stable)
 
     def report_traffic(self, events: list[TrafficEvent], *, cancel=None):
         if not 1 <= len(events) <= 25 or len(set(e.event_id for e in events)) != len(events):
             invalid('Send 1-25 events with unique event IDs.')
         stable = [e.to_dict() for e in events]
-        result = self.request(f'/v1/integrations/{self.integration_id}/traffic', method='POST', body={'events': stable}, cancel=cancel)
+        result = self._traffic_request(f'/v1/integrations/{self.integration_id}/traffic', method='POST', body={'events': stable}, cancel=cancel)
         receipts = result.get('receipts') if isinstance(result, dict) else None
         if not isinstance(receipts, list) or len(receipts) != len(events):
             raise ProximusError('Invalid monitoring receipts.', 'INVALID_RESPONSE')

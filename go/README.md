@@ -54,3 +54,13 @@ Examples, documentation improvements and bug reports are welcome. See the reposi
 ## Request monitoring
 
 Use the typed `TrafficEvent` API to evaluate requests and report their outcomes. See the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for application setup, language examples, threat actions and verification. The request-traffic endpoints use the hosted API.
+
+## Hosted traffic monitoring
+
+Version `0.3.0-alpha.2` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
+
+Activate a workspace trial or 30-day allowance from **Security > Monitoring access** before sending traffic. Trial access includes 100,000 requests for 7 days. A 300-credit purchase includes 1 million requests for 30 days, shared across applications and environments. A request and response with the same integration and request ID count once. No automatic renewal or hourly charge applies. Raw event retention is at most 7 days.
+
+Detection explanations include observed evidence, impact, severity rationale, remediation and verification steps. An attempted attack does not prove a successful exploit. Configure your failure behavior, collect response outcomes and monitor delivery errors. Inline timeouts are client deadlines, not a network SLA.
+
+Follow the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration).
