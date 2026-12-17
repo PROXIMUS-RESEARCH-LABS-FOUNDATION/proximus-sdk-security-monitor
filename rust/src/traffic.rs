@@ -94,11 +94,60 @@ fn sensitive(field: &str) -> bool {
         "mnemonic",
         "cardnumber",
         "cvv",
+        "cvc",
+        "apikey",
+        "accesskey",
+        "onetimepass",
+        "securitycode",
+        "cardpin",
+        "cardpan",
+        "pincode",
+        "otpcode",
     ]
     .iter()
     .any(|key| s.contains(key))
+        || field
+            .to_ascii_lowercase()
+            .split(|c: char| !c.is_ascii_alphabetic())
+            .any(|part| {
+                matches!(
+                    part,
+                    "pin" | "pan" | "otp" | "totp" | "mfa" | "iban" | "pwd"
+                )
+            })
+        || s.contains("2fa")
 }
 impl TrafficEvent {
+    /// Create an outcome once, then reuse it for exact delivery retries.
+    pub fn outcome(
+        &self,
+        decision: &TrafficDecision,
+        event_id: String,
+        occurred_at: String,
+        status: u16,
+        enforcement: &str,
+    ) -> Result<Self> {
+        if self.request_id != decision.request_id
+            || self.event_id != decision.event_id
+            || self.event_id == event_id
+            || !identifier(&event_id)
+            || !(100..=599).contains(&status)
+        {
+            return Err(invalid("Invalid outcome or mismatched decision."));
+        }
+        Ok(Self {
+            event_id,
+            occurred_at,
+            status: Some(status),
+            enforcement: Some(enforcement.into()),
+            decision_id: Some(decision.id.clone()),
+            phase: Some("response".into()),
+            inspection: Some("metadata_only".into()),
+            inputs: vec![],
+            signals: vec![],
+            ..self.clone()
+        })
+    }
     pub fn body(&self) -> Result<Value> {
         if !identifier(&self.event_id)
             || !identifier(&self.request_id)
@@ -115,6 +164,33 @@ impl TrafficEvent {
         stable
             .inputs
             .retain(|input| !sensitive(&input.field) && input.kind != "code");
+        if stable.inputs.is_empty() && stable.inspection.as_deref() == Some("complete") {
+            stable.inspection = Some("metadata_only".into());
+        }
+        let known = |v: &Value, keys: &[&str]| {
+            v.as_object()
+                .is_some_and(|m| m.keys().all(|k| keys.contains(&k.as_str())))
+        };
+        if stable.edge.as_ref().is_some_and(|e| {
+            !known(
+                e,
+                &[
+                    "country",
+                    "asn",
+                    "tls_version",
+                    "rule_ids",
+                    "action",
+                    "bot_score",
+                    "waf_score",
+                ],
+            )
+        }) || stable
+            .provider_detections
+            .iter()
+            .any(|d| !known(d, &["model_id", "rule_id", "severity"]))
+        {
+            return Err(invalid("Unexpected monitoring field."));
+        }
         for input in &stable.inputs {
             if input.field.is_empty()
                 || input.field.len() > 100
@@ -330,4 +406,20 @@ mod explanation_tests {
             "Use bound parameters"
         );
     }
+}
+
+#[test]
+fn payment_input_names() {
+    for field in [
+        "api_key",
+        "apiKey",
+        "x-api-key",
+        "card.pan",
+        "OTP",
+        "PIN",
+        "pan",
+    ] {
+        assert!(sensitive(field));
+    }
+    assert!(!sensitive("shipping"));
 }

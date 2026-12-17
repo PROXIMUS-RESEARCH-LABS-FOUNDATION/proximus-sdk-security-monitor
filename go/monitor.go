@@ -10,6 +10,8 @@ import (
 	"time"
 )
 
+const MonitorVersion = "0.3.0-alpha.4"
+
 type MonitorEvent struct {
 	EventID         string `json:"event_id"`
 	EventType       string `json:"event_type"`
@@ -79,7 +81,7 @@ func (m *SecurityMonitor) Heartbeat(ctx context.Context, eventID string) (map[st
 	if eventID == "" {
 		eventID = RequestID()
 	}
-	return m.Record(ctx, MonitorEvent{EventID: eventID, EventType: "heartbeat"})
+	return m.Record(ctx, MonitorEvent{EventID: eventID, EventType: "heartbeat", Message: "sdk/v1/go/" + MonitorVersion})
 }
 
 // StartHeartbeat returns an idempotent stop function. The context cancels in-flight HTTP calls.

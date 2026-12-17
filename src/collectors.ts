@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { ProximusError } from './core.js';
-import type { TrafficEvent, TrafficMonitor } from './traffic.js';
+import {sanitizeTrafficEvent, type TrafficEvent, type TrafficMonitor } from './traffic.js';
 type RecordData=Record<string,unknown>;
 export interface CollectorOptions {
  provider:'cloudflare'|'vercel'; secret:string; host:string; projectId?:string;
  routeTemplate:(pathname:string)=>string;
  ruleModels?:Record<string,{model_id:string;severity:'medium'|'high'|'critical'}>;
  onError:(error:unknown)=>void;
+ onReject?:(failure:{event_id:string;status:number})=>void;
 }
 const text=(value:unknown)=>typeof value==='string'?value:'';
 const number=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?value:undefined;
@@ -65,8 +66,44 @@ export function createLogReceiver(monitor:TrafficMonitor,options:CollectorOption
    const records:unknown[]=body.startsWith('[')?JSON.parse(body):body.split('\n').filter(Boolean).map(line=>JSON.parse(line));
    if(!Array.isArray(records)||records.length>1000)return new Response('Send at most 1000 log records.',{status:413});
    const events=records.flatMap(row=>{if(!row||typeof row!=='object'||Array.isArray(row))throw new ProximusError('Invalid provider record.','VALIDATION');const event=options.provider==='cloudflare'?cloudflareEvent(row as RecordData,options):vercelEvent(row as RecordData,options);return event?[event]:[];});
-   for(let i=0;i<events.length;i+=25){const receipts=await monitor.report(events.slice(i,i+25));if(receipts.some(r=>!r.ok)){notify(new ProximusError('Some provider events were not recorded. Retry this delivery.','DELIVERY_FAILED'));return new Response('Delivery incomplete.',{status:503});}}
-   return Response.json({ok:true,received:records.length,recorded:events.length});
+   const batches:TrafficEvent[][]=[];
+   let batchBytes=12,batch:TrafficEvent[]=[];
+   const seen=new Map<string,string>();
+   for(const rawEvent of events){
+    const event=sanitizeTrafficEvent(rawEvent);
+    const encoded=JSON.stringify(event);
+    if(seen.has(event.event_id)){
+     if(seen.get(event.event_id)!==encoded)throw new ProximusError('Conflicting event IDs.','VALIDATION');
+     continue;
+    }
+    seen.set(event.event_id,encoded);
+    const length=Buffer.byteLength(encoded)+1;
+    if(batch.length===25||batchBytes+length>65536){batches.push(batch);batch=[];batchBytes=12;}
+    batch.push(event);batchBytes+=length;
+   }
+   if(batch.length)batches.push(batch);
+   let recorded=0,rejected=0,unavailable=0;
+   for(const group of batches){
+    let pending=group;
+    for(let attempt=0;pending.length&&attempt<2;attempt++){
+     const receipts=await monitor.report(pending);
+     const retry:TrafficEvent[]=[];
+     for(const [index,r] of receipts.entries()){
+      if(r.ok) recorded++;
+      else if(r.status===429||r.status>=500)retry.push(pending[index]!);
+      else {
+       rejected++;
+       notify(new ProximusError('Rejected provider event '+r.event_id,'DELIVERY_REJECTED',r.status));
+       try{options.onReject?.({event_id:r.event_id,status:r.status});}catch(error){notify(error);}
+      }
+     }
+     pending=retry;
+     if(pending.length&&!attempt)await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    unavailable+=pending.length;
+   }
+   if(unavailable)notify(new ProximusError('Retry incomplete log delivery.','DELIVERY_FAILED'));
+   return Response.json({ok:!unavailable&&!rejected,received:records.length,recorded,rejected,unavailable},{status:unavailable?503:rejected?207:200});
   }catch(error){notify(error);return new Response('Log delivery could not be processed.',{status:error instanceof ProximusError&&error.code==='VALIDATION'?error.status??400:503});}
  };
 }

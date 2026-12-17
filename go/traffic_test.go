@@ -35,7 +35,7 @@ func TestTrafficMiddlewareAndReceiptBinding(t *testing.T) {
 	}
 	calls := 0
 	failures := 0
-	h := m.MonitorHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++; w.WriteHeader(201) }), TrafficMiddlewareOptions{Route: "/login", Enforce: true, Deadline: time.Second, OnError: func(error) { failures++ }})
+	h := m.MonitorHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++; w.WriteHeader(201) }), TrafficMiddlewareOptions{Route: "/login", Enforce: true, AwaitDelivery: true, Deadline: time.Second, OnError: func(error) { failures++ }})
 	for _, a := range []string{"block", "challenge", "observe"} {
 		action = a
 		w := httptest.NewRecorder()
@@ -58,7 +58,7 @@ func TestTrafficMiddlewareAndReceiptBinding(t *testing.T) {
 }
 func TestTrafficRedaction(t *testing.T) {
 	e := NewTrafficEvent("POST", "example.test", "/login")
-	e.Inputs = []InspectedInput{{Field: "password", Value: "secret"}, {Field: "q", Value: "hello"}}
+	e.Inputs = []InspectedInput{{Field: "password", Value: "secret"}, {Field: "apiKey", Value: "fixture"}, {Field: "api_key", Value: "fixture"}, {Field: "x-api-key", Value: "fixture"}, {Field: "card.pan", Value: "fixture"}, {Field: "pin", Value: "fixture"}, {Field: "pan", Value: "fixture"}, {Field: "OTP", Value: "fixture"}, {Field: "q", Value: "hello"}}
 	body, err := e.body()
 	if err != nil {
 		t.Fatal(err)
@@ -81,5 +81,14 @@ func TestDetectionExplanationCompatibility(t *testing.T) {
 		if len(raw) > 30 && (detection.Explanation == nil || len(detection.Explanation.Remediation) != 1) {
 			t.Fatal("remediation missing")
 		}
+	}
+}
+func TestObserveMapperFailure(t *testing.T) {
+	m, _ := NewSecurityMonitor(Options{APIKey: "prox_test_fixture", BaseURL: "http://127.0.0.1:1"}, "10000000-0000-4000-8000-000000000001")
+	h := m.MonitorHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }), TrafficMiddlewareOptions{Route: "/login", AwaitDelivery: true, Context: func(r *http.Request, e *TrafficEvent) error { return context.Canceled }})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "https://example.test/login", nil))
+	if w.Code != 204 {
+		t.Fatal(w.Code)
 	}
 }

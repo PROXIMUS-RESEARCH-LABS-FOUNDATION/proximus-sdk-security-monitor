@@ -103,7 +103,7 @@ impl SecurityMonitor {
                 event_id: event_id.into(),
                 event_type: "heartbeat".into(),
                 severity: info(),
-                message: String::new(),
+                message: concat!("sdk/v1/rust/", env!("CARGO_PKG_VERSION")).into(),
                 transaction_hash: None,
             },
             cancel,

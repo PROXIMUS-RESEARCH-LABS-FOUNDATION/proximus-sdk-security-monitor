@@ -4,7 +4,9 @@ export * from "./core.js";
 export * from "./payment.js";
 export * from "./traffic.js";
 export * from "./collectors.js";
-import { createTrafficMonitor } from "./traffic.js";
+export * from "./outbox.js";
+export * from "./express.js";
+import { createTrafficMonitor, MONITOR_VERSION } from "./traffic.js";
 import { createClient, identifier, oneOf, ProximusError, requestId, text, validateAction, type ClientOptions, type RequestOptions, type Review, type ReviewAction } from "./core.js";
 export interface MonitorEvent {
   event_id: string; event_type: "heartbeat" | "transaction" | "alert";
@@ -28,20 +30,38 @@ export function createSecurityMonitor(options: ClientOptions & { integrationId: 
     if (!result || result.ok !== true) throw new ProximusError("Invalid event receipt.", "INVALID_RESPONSE");
     return result;
   }
-  function startHeartbeat(config: { intervalMs?: number; onError: (error: unknown) => void }) {
+  type DeliveryStats = { pending: number; dropped: number; retries: number; oldest_ms: number; delivered: number };
+  const sdkReport = "sdk/v1/typescript/" + MONITOR_VERSION;
+  function reportDelivery(stats: DeliveryStats, eventId = requestId(), opts?: RequestOptions) {
+    const values = [stats.pending, stats.dropped, stats.retries, stats.oldest_ms, stats.delivered];
+    if (!values.every(n => Number.isSafeInteger(n) && n >= 0)) {
+      throw new ProximusError("Delivery counters must be non-negative integers.", "VALIDATION");
+    }
+    return record({ event_id: eventId, event_type: "heartbeat", message: sdkReport + "/delivery/v1/" + values.join("/") }, opts);
+  }
+  function startHeartbeat(config: { intervalMs?: number; onError: (error: unknown) => void; delivery?: () => DeliveryStats }) {
     const interval = config.intervalMs ?? 60000;
     if (!Number.isFinite(interval) || interval < 10000 || interval > 240000) throw new ProximusError("Heartbeat interval must be 10-240 seconds.", "VALIDATION");
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
       if (controller.signal.aborted) return;
-      try { await record({ event_id: requestId(), event_type: "heartbeat" }, { signal: controller.signal }); }
+      try {
+        const opts = { signal: controller.signal };
+        if (config.delivery) await reportDelivery(config.delivery(), requestId(), opts);
+        else await record({ event_id: requestId(), event_type: "heartbeat", message: sdkReport }, opts);
+      }
       catch (error) { if (!controller.signal.aborted) { try { config.onError(error); } catch { controller.abort(); } } }
       finally { if (!controller.signal.aborted) timer = setTimeout(() => { void tick(); }, interval); }
     };
     void tick();
     return { stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return Object.freeze({ ...client, ...createTrafficMonitor(options), record, startHeartbeat, heartbeat: (eventId = requestId(), opts?: RequestOptions) => record({ event_id: eventId, event_type: "heartbeat" }, opts) });
+  function paymentStatus(request:string, state:'submitted'|'confirmed'|'failed'|'reversed'|'unknown', eventId:string,opts?:RequestOptions) {
+    if(!/^[A-Za-z0-9_.:-]{1,128}$/.test(request))throw new ProximusError("Use an opaque payment request ID.","VALIDATION");
+    oneOf(state,["submitted","confirmed","failed","reversed","unknown"],"payment state");
+    return record({event_id:eventId,event_type:"transaction",message:`payment/${request}/${state}`},opts);
+  }
+  return Object.freeze({ ...client, ...createTrafficMonitor(options), paymentStatus, reportDelivery, record, startHeartbeat, heartbeat: (eventId = requestId(), opts?: RequestOptions) => record({ event_id: eventId, event_type: "heartbeat", message: sdkReport }, opts) });
 }
 export interface SandboxCase { name: string; action: ReviewAction; expected: Review["verdict"] }
 export interface SandboxResult { name: string; requestId: string; passed: boolean; verdict?: Review["verdict"]; error?: string; latencyMs: number }

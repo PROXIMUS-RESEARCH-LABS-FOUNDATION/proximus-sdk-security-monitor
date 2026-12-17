@@ -4,16 +4,10 @@ Monitor application requests, detect suspicious inputs and repeated activity, an
 
 ## Install
 
-Install the SDK in your application:
+Install the versioned archive after it is available on the website.
 
 ```sh
-npm install @proximuslabs/sdk-security-monitor@0.3.0-alpha.3
-```
-
-A direct public download is also available:
-
-```sh
-npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.3.0-alpha.3.tgz
+npm install https://www.proximus.sh/sdk/proximuslabs-sdk-security-monitor-0.3.0-alpha.4.tgz
 ```
 
 Create an API key in your PROXIMUS dashboard and pass it to the client. The SDK connects to `https://api.proximus.sh` by default. Customers do not deploy the security engine.
@@ -160,7 +154,7 @@ All six SDK products are available in TypeScript, Go, Python and Rust under Apac
 | Python | [python/README.md](python/README.md) - Python 3.10+, standard library, typed inputs |
 | Rust | [rust/README.md](rust/README.md) - blocking reqwest, serde types |
 
-Public release packages are available through the installation guide. Python uses the equivalent version 0.3.0a3. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
+Public release packages are available through the installation guide. Python uses the equivalent version 0.3.0a4. The guide selects a verified registry release or a direct PROXIMUS package URL for each language.
 
 ## Platform APIs
 
@@ -184,10 +178,30 @@ See [payment integration](https://www.proximus.sh/documentation/sdk-payment-inte
 
 ## Hosted traffic monitoring
 
-Version `0.3.0-alpha.3` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
+Version `0.3.0-alpha.4` routes traffic checks, configuration and reports to `https://api.v1.proximus.sh/monitor`. Explicit custom endpoints remain supported. Rust applications should construct `SecurityMonitor::hosted(api_key, integration_id)` for the hosted service. Platform heartbeat and review operations retain their existing API endpoint.
 
 Install the SDK, add an application in Integrations and select **Start monitoring - 10 credits/day** in **Billing > Active services** or **Security > Security Monitor**. Monitoring deducts 10 whole credits per 24 hours while enabled, or 300 credits over 30 days. One million requests per 30 days are shared across workspace applications and environments. A request and response with the same integration and request ID count once. Stop anytime to prevent future daily charges. Insufficient credits pause monitoring and adding credits resumes an enabled service without back-charging paused days. Low-credit alerts and billing emails link to Billing, including after sign-in. There is no trial or separate monthly pass. Raw event retention is at most 7 days. Follow the [current integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration) for setup, request limits and failure handling.
 
 Detection explanations include observed evidence, impact, severity rationale, remediation and verification steps. An attempted attack does not prove a successful exploit. Configure your failure behavior, collect response outcomes and monitor delivery errors. Inline timeouts are client deadlines, not a network SLA.
 
 Follow the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration).
+
+## Verify a route and report outcomes
+
+Use a linked Sandbox key with `await monitor.verify()` on a client created by `createTrafficMonitor`. This exercises a local synthetic handler and sends two monitoring events. The result contains the request ID, decision ID, outcome ID, action and policy revision. A heartbeat alone only establishes connectivity. Check real routes separately in Security > Verify.
+
+The Web adapter returns the application response without awaiting the report. For short-lived functions supply a framework scheduler. Set `awaitDelivery: true` for a command-line job that must wait. The Go adapter supports `AwaitDelivery`. Always handle delivery errors, and keep application exceptions separate from monitoring failures.
+
+Use `expressMonitoring(monitor, {host, route, onError})` as per-route middleware, or wrap a Python application with `MonitorASGI(app, monitor=client, host=host, route=route, on_error=callback)` or `MonitorWSGI`. Use a static route template. These adapters collect metadata by default. Return only selected public inputs from the context callback. Challenges without a verification handler stop the request.
+
+For a dedicated Node worker, `createDurableTrafficQueue(monitor, options)` accepts the usual queue options plus `directory`, `environment`, `integrationId` and a stable 32-byte `key`. Give each worker its own private persistent directory. The queue encrypts pending records with AES-256-GCM. Enqueue writes synchronously to disk, so provision fast local storage. Keep the key separate from the directory. A failed restore stops startup. Inspect `stats()`, handle `onDrop`, and await `close()` on shutdown. Exhausted network retries stay on disk until restart. The collector accepts events up to 24 hours old.
+
+A client created with `createSecurityMonitor` supports `paymentStatus(requestId, "confirmed", eventId)`. Use opaque identifiers and keep event IDs stable on retries. Confirmations and reversals represent application reports. See the [read API and MCP reference](https://www.proximus.sh/documentation/sdk-monitoring) for timeline queries.
+
+### Monitor version
+
+The built-in heartbeat carries the language and monitor version in its message so the dashboard can identify the installed package independently of the shared HTTP transport. Keep the same client version when retrying an existing heartbeat ID.
+
+### Delivery counters
+
+Pass `delivery: () => queue.stats()` to `monitor.startHeartbeat` or call `await monitor.reportDelivery(queue.stats())` once. Health displays the latest reporting worker's queue depth, drops, retries, oldest age in milliseconds and delivery count. Counters restart with the worker. Use separate local metrics for fleet totals.

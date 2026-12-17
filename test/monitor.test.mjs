@@ -9,6 +9,7 @@ test('heartbeat is bound to linked integration and supports replay IDs', async (
   await monitor.heartbeat('heartbeat_1');
   assert.equal(posted.url, `${options.baseUrl}/v1/integrations/${options.integrationId}/events`);
   assert.equal(posted.body.event_id, 'heartbeat_1'); assert.equal(posted.body.event_type, 'heartbeat');
+  assert.equal(posted.body.message, 'sdk/v1/typescript/0.3.0-alpha.4');
   await assert.rejects(monitor.record({ event_id: 'x', event_type: 'alert', severity: 'info' }));
   await assert.rejects(monitor.record({ event_id: 'x', event_type: 'heartbeat', transaction_hash: 'hash' }));
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-alpha.4 - 2026-12-17
+
+- Preserve application errors in observe mode. Response reports run in the background by default in Web and Go adapters.
+- Filter additional financial fields, enforce byte limits and isolate rejected log records.
+- Add Sandbox verification, encrypted local recovery, Express, ASGI and WSGI adapters, and payment updates.
+- Provide Python and Rust outcome builders and Go bounded delivery.
+
+
 ## 0.3.0-alpha.3 - 2026-12-04
 
 - Align installation guides in all four languages with daily prepaid monitoring.

@@ -108,7 +108,7 @@ func (e TrafficEvent) body() (map[string]any, error) {
 	}
 	selected := make([]InspectedInput, 0, len(e.Inputs))
 	for _, input := range e.Inputs {
-		if match(`(?i)password|passwd|secret|token|cookie|authorization|private.?key|seed|mnemonic|card.?number|cvv`, input.Field) || input.Kind == "code" {
+		if match(`(?i)password|passwd|secret|token|cookie|authorization|private.?key|seed|mnemonic|card.?number|cvv|cvc|api.?key|access.?key|one.?time.?pass|security.?code|(^|[^a-z])(pin|pan|otp|totp|mfa|2fa|iban|pwd)([^a-z]|$)|card.?pan|card.?pin|pin.?code|otp.?code`, input.Field) || input.Kind == "code" {
 			continue
 		}
 		if !match(`^[A-Za-z0-9_.\[\]-]{1,100}$`, input.Field) || len([]rune(input.Value)) > 4096 {
@@ -117,6 +117,9 @@ func (e TrafficEvent) body() (map[string]any, error) {
 		selected = append(selected, input)
 	}
 	e.Inputs = selected
+	if len(selected) == 0 && e.Inspection == "complete" {
+		e.Inspection = "metadata_only"
+	}
 	b, err := encode(e, 60000)
 	if err != nil {
 		return nil, err
@@ -197,14 +200,15 @@ func (m *SecurityMonitor) ReportTraffic(ctx context.Context, events []TrafficEve
 }
 
 type TrafficMiddlewareOptions struct {
-	Route     string
-	Enforce   bool
-	FailOpen  bool
-	Deadline  time.Duration
-	Context   func(*http.Request, *TrafficEvent) error
-	Signals   func(*http.Request, int) []string
-	Challenge http.Handler
-	OnError   func(error)
+	Route         string
+	Enforce       bool
+	FailOpen      bool
+	Deadline      time.Duration
+	Context       func(*http.Request, *TrafficEvent) error
+	Signals       func(*http.Request, int) []string
+	Challenge     http.Handler
+	OnError       func(error)
+	AwaitDelivery bool // wait for receipt in short-lived jobs
 }
 type monitoredResponse struct {
 	http.ResponseWriter
@@ -231,6 +235,7 @@ func (w *monitoredResponse) Write(b []byte) (int, error) {
 // MonitorHTTP accepts identity and selected inputs only from your trusted Context callback.
 // Calls are bounded by Deadline. A failed check blocks by default. Report failures go to OnError.
 func (m *SecurityMonitor) MonitorHTTP(next http.Handler, o TrafficMiddlewareOptions) http.Handler {
+	slots := make(chan struct{}, 64)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()
 		event := NewTrafficEvent(r.Method, r.Host, o.Route)
@@ -263,7 +268,7 @@ func (m *SecurityMonitor) MonitorHTTP(next http.Handler, o TrafficMiddlewareOpti
 		if err != nil {
 			reportError(err)
 			enforcement = "failed"
-			if o.FailOpen {
+			if !o.Enforce || o.FailOpen {
 				next.ServeHTTP(out, r)
 			} else {
 				http.Error(out, "Request could not be completed.", 503)
@@ -294,17 +299,47 @@ func (m *SecurityMonitor) MonitorHTTP(next http.Handler, o TrafficMiddlewareOpti
 		event.DecisionID = decision.ID
 		if decision.ID != "" {
 			event.Inputs = nil
+			event.Inspection = "metadata_only"
 		}
 		if o.Signals != nil {
 			event.Signals = o.Signals(r, out.status)
 		}
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), deadline)
-		defer cancel()
-		receipts, err := m.ReportTraffic(ctx, []TrafficEvent{event})
-		if err != nil {
+		// Copy mutable slices before returning control to application code.
+		body, encodeErr := event.body()
+		if encodeErr != nil {
+			reportError(encodeErr)
+			return
+		}
+		raw, encodeErr := encode(body, 60000)
+		if encodeErr != nil {
+			reportError(encodeErr)
+			return
+		}
+		var stable TrafficEvent
+		if err := decode(raw, &stable); err != nil {
 			reportError(err)
-		} else if !receipts[0].OK {
-			reportError(fmt.Errorf("monitoring outcome: HTTP %d", receipts[0].Status))
+			return
+		}
+		parent := context.WithoutCancel(r.Context())
+		deliver := func() {
+			ctx, cancel := context.WithTimeout(parent, deadline)
+			defer cancel()
+			receipts, err := m.ReportTraffic(ctx, []TrafficEvent{stable})
+			if err != nil {
+				reportError(err)
+			} else if !receipts[0].OK {
+				reportError(fmt.Errorf("monitoring outcome: HTTP %d", receipts[0].Status))
+			}
+		}
+		if o.AwaitDelivery {
+			deliver()
+			return
+		}
+		select {
+		case slots <- struct{}{}:
+			go func() { defer func() { <-slots }(); deliver() }()
+		default:
+			reportError(fmt.Errorf("monitoring outcome queue full"))
 		}
 	})
 }

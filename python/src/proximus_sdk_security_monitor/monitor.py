@@ -19,6 +19,9 @@ from .core import (
 )
 
 
+MONITOR_VERSION = "0.3.0a4"
+
+
 @dataclass
 class MonitorEvent:
     event_id: str
@@ -110,7 +113,7 @@ class SecurityMonitor(TrafficMethods, Client):
 
     def heartbeat(self, event_id: str | None = None, *, cancel=None):
         return self.record(
-            MonitorEvent(event_id or request_id(), "heartbeat"), cancel=cancel
+            MonitorEvent(event_id or request_id(), "heartbeat", message=f"sdk/v1/python/{MONITOR_VERSION}"), cancel=cancel
         )
 
     def start_heartbeat(self, *, on_error, interval: float = 60.0) -> Heartbeat:

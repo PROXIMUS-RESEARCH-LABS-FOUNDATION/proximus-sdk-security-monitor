@@ -19,7 +19,7 @@ test('a timeout fails closed and records a failed outcome',async()=>{
  assert.equal(response.status,503);assert.equal(executed,0);assert.equal(errors,1);
 });
 test('application exceptions cannot cause repeated execution in open mode',async()=>{
- let executed=0;const monitor=createTrafficMonitor({...options,fetch:transport()});const response=await withRequestMonitoring(monitor,()=>{executed++;throw Error('application failure');},{route:'/search',enforce:true,failureMode:'open',onError:()=>{}})(new Request('https://example.test/search'));assert.equal(executed,1);assert.equal(response.status,503);
+ let executed=0;const monitor=createTrafficMonitor({...options,fetch:transport()});await assert.rejects(withRequestMonitoring(monitor,()=>{executed++;throw Error('application failure');},{route:'/search',enforce:true,failureMode:'open',onError:()=>{}})(new Request('https://example.test/search')),/application failure/);assert.equal(executed,1);
 });
 test('redirect responses retain immutable source headers without throwing',async()=>{
  const monitor=createTrafficMonitor({...options,fetch:transport()});const response=await withRequestMonitoring(monitor,()=>Response.redirect('https://example.test/done'),{route:'/search',onError:assert.fail})(new Request('https://example.test/search'));assert.equal(response.status,302);assert.equal(response.headers.get('location'),'https://example.test/done');

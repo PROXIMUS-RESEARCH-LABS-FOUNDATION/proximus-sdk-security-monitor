@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import re
 from .core import ProximusError, invalid, encode, request_id
 
-_SECRET = re.compile(r'password|passwd|secret|token|cookie|authorization|private.?key|seed|mnemonic|card.?number|cvv', re.I)
+_SECRET = re.compile(r'password|passwd|secret|token|cookie|authorization|private.?key|seed|mnemonic|card.?number|cvv|cvc|api.?key|access.?key|one.?time.?pass|security.?code|(^|[^a-z])(pin|pan|otp|totp|mfa|2fa|iban|pwd)([^a-z]|$)|card.?pan|card.?pin|pin.?code|otp.?code', re.I)
 
 @dataclass
 class InspectedInput:
@@ -66,6 +66,12 @@ class TrafficEvent:
             if not re.fullmatch(r'[A-Za-z0-9_.\[\]-]{1,100}', item.field) or not isinstance(item.value, str) or len(item.value) > 4096:
                 invalid('Each inspected value must be a named string of at most 4096 characters.')
             body['inputs'].append(asdict(item))
+        if not body["inputs"] and body["inspection"] == "complete":
+            body["inspection"] = "metadata_only"
+        if self.edge is not None and set(self.edge) - {"country", "asn", "tls_version", "rule_ids", "action", "bot_score", "waf_score"}:
+            invalid("Unexpected edge field.")
+        if any(set(d) - {"model_id", "rule_id", "severity"} for d in self.provider_detections):
+            invalid("Unexpected detection field.")
         encode(body, 60000)
         return body
 
@@ -110,6 +116,15 @@ class TrafficMethods:
             elif receipt.get('ok') is not False or receipt.get('event_id') != event['event_id'] or type(receipt.get('status')) is not int or not 400 <= receipt['status'] <= 599:
                 raise ProximusError('Invalid monitoring failure receipt.', 'INVALID_RESPONSE')
         return receipts
+
+    def outcome(self, event: TrafficEvent, *, decision=None, status=None, signals=(), enforcement="observed"):
+        if decision is not None and decision.get("request_id") != event.request_id:
+            invalid("Decision does not match this request.")
+        return replace(event, phase="response", event_id=request_id(),
+                       occurred_at=datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+                       decision_id=decision["id"] if decision else None, status=status,
+                       inputs=[] if decision else event.inputs, signals=list(signals),
+                       inspection="metadata_only" if decision else event.inspection, enforcement=enforcement)
 
     def guard(self, event: TrafficEvent, execute, *, challenge=None, cancel=None):
         """Evaluate before executing once. Report response status/signals after execution.
