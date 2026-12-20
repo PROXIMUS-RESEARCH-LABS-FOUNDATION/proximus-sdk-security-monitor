@@ -25,7 +25,9 @@
     "SECURITY.md",
     "examples",
     "NOTICE",
-    "src"
+    "src",
+    "LICENSING.md",
+    "LEGACY-LICENSE"
   ],
   "sideEffects": false,
   "engines": {
@@ -40,7 +42,7 @@
     "typescript": "^5.9.3",
     "@types/node": "^22.10.2"
   },
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "publishConfig": {
     "access": "public"
   },

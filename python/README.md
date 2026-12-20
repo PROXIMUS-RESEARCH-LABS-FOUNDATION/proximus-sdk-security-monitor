@@ -63,3 +63,7 @@ Install the SDK, add an application in Integrations and select **Start monitorin
 Detection explanations include observed evidence, impact, severity rationale, remediation and verification steps. An attempted attack does not prove a successful exploit. Configure your failure behavior, collect response outcomes and monitor delivery errors. Inline timeouts are client deadlines, not a network SLA.
 
 Follow the [complete integration tutorial](https://www.proximus.sh/tutorials/security-monitor-integration).
+
+## Licensing scope
+
+See [LICENSING.md](LICENSING.md) for the effective boundary, the Anthropic group exclusion and restrictions on commercial AI-data use. Existing grants and third-party rights remain effective. Covered Material is source-available.

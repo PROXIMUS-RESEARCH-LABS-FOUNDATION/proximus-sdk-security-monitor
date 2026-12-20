@@ -1,0 +1,143 @@
+PROXIMUS Research Labs Foundation Public Code License 1.0
+
+Applies only to the material identified in the accompanying LICENSING.md scope
+notice. Third-party and previously licensed material retain their existing terms.
+
+Copyright (c) 2026 PROXIMUS Research Labs Foundation
+
+1. Scope
+
+"Licensor" means PROXIMUS Research Labs Foundation. "Covered Material" means
+only copyrightable material owned by the Licensor, or material the Licensor is
+authorized to license on these terms, explicitly identified in the accompanying
+scope notice as distributed under this license.
+
+Third-party material and separately licensed components are excluded. This
+license does not withdraw, condition or reduce rights independently obtained
+under an earlier license, a third-party license, an applicable hosting agreement
+or applicable law. Incorporating previously licensed material into a new release
+does not cancel the earlier grant for that material.
+
+2. Free permissions
+
+Subject to this license, the Licensor grants to parties other than the Excluded
+Parties defined in section 3A a worldwide, non-exclusive,
+royalty-free copyright license to use, reproduce, modify, combine, distribute
+and sublicense Covered Material for personal, educational, research and
+commercial software uses, except the uses reserved in section 3.
+
+Companies may integrate the SDK into paid products and services, distribute
+modified SDKs and operate AI applications using the SDK. They need no separate
+commercial license merely because the application earns revenue or uses AI.
+Executing the SDK as software is distinct from using its source or documentation
+as data to train or improve a model.
+
+Cloning, package installation, builds, testing, security review, accessibility
+processing, ordinary search indexing and documentation retrieval supporting a
+permitted use are allowed. Independent non-commercial research, including
+computational research and publication of findings, is allowed. Corporate
+affiliation or funding alone does not remove that permission, but research
+performed to carry out a use reserved in section 3 requires separate permission.
+
+User-directed AI assistance for a permitted task is allowed when the provider
+and service are not Excluded Parties and the provider does not retain Covered
+Material for its own model training or improvement.
+Necessary processing to answer the user's request does not itself constitute
+model training. This permission grants no independent training rights to the
+provider.
+
+3. Uses requiring separate written permission
+
+The grant in section 2 excludes reproduction, extraction, adaptation or
+distribution of Covered Material for any of the following purposes:
+
+(a) Training or improving a model for commercial deployment or monetization,
+    including pretraining, fine-tuning, reinforcement learning and distillation,
+    when Covered Material supplies learning material rather than merely running
+    as a software component.
+(b) Constructing or supplying training, synthetic-data or evaluation corpora
+    from Covered Material for the commercial model development described in (a).
+(c) Systematically collecting Covered Material for sale or licensing as a
+    dataset or content corpus. Ordinary distribution of an SDK or an application
+    containing the SDK under section 2 is not dataset resale.
+(d) Knowingly collecting or supplying Covered Material to another party to
+    carry out (a), (b) or (c).
+
+The restriction applies regardless of whether collection uses a crawler, API,
+repository clone, package archive, manual copying or an intermediary. Ordinary
+public distribution for a permitted use does not by itself constitute knowingly
+supplying a prohibited commercial training pipeline.
+
+Separate permission can be requested from hello@proximus.sh. A separate written
+agreement signed by the Licensor may grant additional rights. Neither public
+availability nor a research label supplies permission for the reserved uses.
+
+3A. Anthropic exclusion
+
+"Excluded Party" means Anthropic, PBC, any successor to its business, any entity
+that controls, is controlled by or is under common control with Anthropic, and
+any person or entity acting for or on behalf of any of them in that capacity.
+Control means the direct or indirect power to direct management or policies,
+whether through voting interests, contract or otherwise.
+
+The exclusion covers their subsidiaries, brands, products, models, services,
+crawlers, agents and automated systems, including Claude and Claude Code,
+regardless of a change of name or an intermediary used to obtain the material.
+It includes contractors and research partners when acting on their behalf.
+An individual's unrelated independent activity is not excluded solely because
+of a past or present employment relationship.
+
+No permission is granted under this license to an Excluded Party for any
+purpose, including ordinary SDK use, research, evaluation, copying, collection,
+model training, distribution or processing through its products or services.
+The free permissions in section 2 and research exceptions to section 3 do not
+override this exclusion. Licensees may not knowingly supply Covered Material
+to an Excluded Party or authorize its processing by an excluded service.
+Ordinary public publication alone does not breach this condition.
+
+This reservation is subject to independently granted and non-excludable rights
+described in sections 1 and 5. It does not claim to revoke a pre-existing license
+or a separate permission granted by an applicable hosting agreement.
+
+4. Notices and downstream permissions
+
+Preserve the copyright notice, this license and the applicable scope notice
+with copies or substantial portions of Covered Material. Mark modifications.
+Downstream permissions for Covered Material may not purport to authorize uses
+reserved in sections 3 and 3A. This condition does not impose this license on
+independent application code merely because it imports, links to or calls the SDK.
+
+5. Reservations and statutory rights
+
+To the extent the Licensor holds the relevant rights and applicable law permits
+reservation, the Licensor expressly reserves text and data mining rights for
+the uses described in sections 3 and 3A, including under article 4(3) of Directive
+2019/790. Appropriate machine-readable reservations should accompany online
+publication. This paragraph does not claim that prose alone meets every local
+requirement for such a reservation.
+
+Nothing in this license restricts applicable statutory exceptions, fair use,
+protected scientific research, or other rights that cannot lawfully be excluded.
+No ownership is claimed over unprotected facts, independently created material
+or third-party content. No assumption is made that every trained model or its
+weights legally constitute a derivative work of Covered Material.
+
+6. Breach
+
+Permissions granted by this license terminate for a party that materially
+breaches its conditions. Previously compliant downstream recipients do not lose
+their permissions solely because an upstream party breaches the license.
+Termination does not affect independently granted rights described in section 1.
+Remedies remain subject to applicable law. This license sets no automatic fine,
+statutory damages entitlement or guarantee of injunctive relief.
+
+7. Warranty, liability and other rights
+
+To the extent permitted by applicable law, Covered Material is provided "as is",
+without warranties of merchantability, fitness for a particular purpose or
+non-infringement. The Licensor is not liable for damages arising from its use,
+except where liability cannot lawfully be excluded or a separate signed
+agreement expressly provides otherwise.
+
+No trademark rights, hosted-service access or new express patent license are
+granted. Existing patent permissions under other licenses remain unaffected.

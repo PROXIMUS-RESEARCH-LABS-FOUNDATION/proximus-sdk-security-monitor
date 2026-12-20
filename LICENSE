@@ -1,55 +1,143 @@
-Apache License
+PROXIMUS Research Labs Foundation Public Code License 1.0
 
-Version 2.0, January 2004
+Applies only to the material identified in the accompanying LICENSING.md scope
+notice. Third-party and previously licensed material retain their existing terms.
 
-http://www.apache.org/licenses/ 
+Copyright (c) 2026 PROXIMUS Research Labs Foundation
 
-TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+1. Scope
 
-1. Definitions.
+"Licensor" means PROXIMUS Research Labs Foundation. "Covered Material" means
+only copyrightable material owned by the Licensor, or material the Licensor is
+authorized to license on these terms, explicitly identified in the accompanying
+scope notice as distributed under this license.
 
-"License" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.
+Third-party material and separately licensed components are excluded. This
+license does not withdraw, condition or reduce rights independently obtained
+under an earlier license, a third-party license, an applicable hosting agreement
+or applicable law. Incorporating previously licensed material into a new release
+does not cancel the earlier grant for that material.
 
-"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.
+2. Free permissions
 
-"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
+Subject to this license, the Licensor grants to parties other than the Excluded
+Parties defined in section 3A a worldwide, non-exclusive,
+royalty-free copyright license to use, reproduce, modify, combine, distribute
+and sublicense Covered Material for personal, educational, research and
+commercial software uses, except the uses reserved in section 3.
 
-"You" (or "Your") shall mean an individual or Legal Entity exercising permissions granted by this License.
+Companies may integrate the SDK into paid products and services, distribute
+modified SDKs and operate AI applications using the SDK. They need no separate
+commercial license merely because the application earns revenue or uses AI.
+Executing the SDK as software is distinct from using its source or documentation
+as data to train or improve a model.
 
-"Source" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.
+Cloning, package installation, builds, testing, security review, accessibility
+processing, ordinary search indexing and documentation retrieval supporting a
+permitted use are allowed. Independent non-commercial research, including
+computational research and publication of findings, is allowed. Corporate
+affiliation or funding alone does not remove that permission, but research
+performed to carry out a use reserved in section 3 requires separate permission.
 
-"Object" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.
+User-directed AI assistance for a permitted task is allowed when the provider
+and service are not Excluded Parties and the provider does not retain Covered
+Material for its own model training or improvement.
+Necessary processing to answer the user's request does not itself constitute
+model training. This permission grants no independent training rights to the
+provider.
 
-"Work" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work (an example is provided in the Appendix below).
+3. Uses requiring separate written permission
 
-"Derivative Works" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.
+The grant in section 2 excludes reproduction, extraction, adaptation or
+distribution of Covered Material for any of the following purposes:
 
-"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as "Not a Contribution."
+(a) Training or improving a model for commercial deployment or monetization,
+    including pretraining, fine-tuning, reinforcement learning and distillation,
+    when Covered Material supplies learning material rather than merely running
+    as a software component.
+(b) Constructing or supplying training, synthetic-data or evaluation corpora
+    from Covered Material for the commercial model development described in (a).
+(c) Systematically collecting Covered Material for sale or licensing as a
+    dataset or content corpus. Ordinary distribution of an SDK or an application
+    containing the SDK under section 2 is not dataset resale.
+(d) Knowingly collecting or supplying Covered Material to another party to
+    carry out (a), (b) or (c).
 
-"Contributor" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.
+The restriction applies regardless of whether collection uses a crawler, API,
+repository clone, package archive, manual copying or an intermediary. Ordinary
+public distribution for a permitted use does not by itself constitute knowingly
+supplying a prohibited commercial training pipeline.
 
-2. Grant of Copyright License. Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.
+Separate permission can be requested from hello@proximus.sh. A separate written
+agreement signed by the Licensor may grant additional rights. Neither public
+availability nor a research label supplies permission for the reserved uses.
 
-3. Grant of Patent License. Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.
+3A. Anthropic exclusion
 
-4. Redistribution. You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:
+"Excluded Party" means Anthropic, PBC, any successor to its business, any entity
+that controls, is controlled by or is under common control with Anthropic, and
+any person or entity acting for or on behalf of any of them in that capacity.
+Control means the direct or indirect power to direct management or policies,
+whether through voting interests, contract or otherwise.
 
-You must give any other recipients of the Work or Derivative Works a copy of this License; and
+The exclusion covers their subsidiaries, brands, products, models, services,
+crawlers, agents and automated systems, including Claude and Claude Code,
+regardless of a change of name or an intermediary used to obtain the material.
+It includes contractors and research partners when acting on their behalf.
+An individual's unrelated independent activity is not excluded solely because
+of a past or present employment relationship.
 
-You must cause any modified files to carry prominent notices stating that You changed the files; and
+No permission is granted under this license to an Excluded Party for any
+purpose, including ordinary SDK use, research, evaluation, copying, collection,
+model training, distribution or processing through its products or services.
+The free permissions in section 2 and research exceptions to section 3 do not
+override this exclusion. Licensees may not knowingly supply Covered Material
+to an Excluded Party or authorize its processing by an excluded service.
+Ordinary public publication alone does not breach this condition.
 
-You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and
+This reservation is subject to independently granted and non-excludable rights
+described in sections 1 and 5. It does not claim to revoke a pre-existing license
+or a separate permission granted by an applicable hosting agreement.
 
-If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License. You may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.
+4. Notices and downstream permissions
 
-5. Submission of Contributions. Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.
+Preserve the copyright notice, this license and the applicable scope notice
+with copies or substantial portions of Covered Material. Mark modifications.
+Downstream permissions for Covered Material may not purport to authorize uses
+reserved in sections 3 and 3A. This condition does not impose this license on
+independent application code merely because it imports, links to or calls the SDK.
 
-6. Trademarks. This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.
+5. Reservations and statutory rights
 
-7. Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.
+To the extent the Licensor holds the relevant rights and applicable law permits
+reservation, the Licensor expressly reserves text and data mining rights for
+the uses described in sections 3 and 3A, including under article 4(3) of Directive
+2019/790. Appropriate machine-readable reservations should accompany online
+publication. This paragraph does not claim that prose alone meets every local
+requirement for such a reservation.
 
-8. Limitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.
+Nothing in this license restricts applicable statutory exceptions, fair use,
+protected scientific research, or other rights that cannot lawfully be excluded.
+No ownership is claimed over unprotected facts, independently created material
+or third-party content. No assumption is made that every trained model or its
+weights legally constitute a derivative work of Covered Material.
 
-9. Accepting Warranty or Additional Liability. While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.
+6. Breach
 
-END OF TERMS AND CONDITIONS
+Permissions granted by this license terminate for a party that materially
+breaches its conditions. Previously compliant downstream recipients do not lose
+their permissions solely because an upstream party breaches the license.
+Termination does not affect independently granted rights described in section 1.
+Remedies remain subject to applicable law. This license sets no automatic fine,
+statutory damages entitlement or guarantee of injunctive relief.
+
+7. Warranty, liability and other rights
+
+To the extent permitted by applicable law, Covered Material is provided "as is",
+without warranties of merchantability, fitness for a particular purpose or
+non-infringement. The Licensor is not liable for damages arising from its use,
+except where liability cannot lawfully be excluded or a separate signed
+agreement expressly provides otherwise.
+
+No trademark rights, hosted-service access or new express patent license are
+granted. Existing patent permissions under other licenses remain unaffected.
